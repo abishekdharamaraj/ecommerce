@@ -1,9 +1,9 @@
 package com.example.ecommerce.service;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -18,12 +18,15 @@ import com.example.ecommerce.dto.CartRequestDto;
 import com.example.ecommerce.dto.CartResponseDto;
 import com.example.ecommerce.entity.Cart;
 import com.example.ecommerce.entity.CartItem;
+import com.example.ecommerce.entity.Category;
 import com.example.ecommerce.entity.Product;
 import com.example.ecommerce.entity.Userentity;
 import com.example.ecommerce.excepton.RequestNullException;
 import com.example.ecommerce.excepton.ResourceNotFoundException;
+import com.example.ecommerce.excepton.UserNotFoundException;
 import com.example.ecommerce.repository.CartItemRepository;
 import com.example.ecommerce.repository.CartRepository;
+import com.example.ecommerce.repository.CategoryRepository;
 import com.example.ecommerce.repository.ProductRepository;
 import com.example.ecommerce.repository.UserReository;
 import com.example.ecommerce.service.impl.CartServiceImp;
@@ -32,57 +35,83 @@ import jakarta.transaction.Transactional;
 @Service
 public class CartService implements CartServiceImp{
 	
-	@Autowired
-	private UserReository uspero;
+
+	private final UserReository uspero;
 	
-	@Autowired
-	private CartRepository cartrepo;
+
+	private final CartRepository cartrepo;
 	
-	@Autowired
-	private ProductRepository productrepo;
+
+	private final ProductRepository productrepo;
 	
-	@Autowired
-	private CartItemRepository cartitems;
+
+	private final CartItemRepository cartitems;
+	
+
+	private final CategoryRepository categoryrepo;
+	
+	public CartService(UserReository uspero, CartRepository cartrepo,ProductRepository productrepo,CartItemRepository cartitems,CategoryRepository categoryrepo){
+		this.uspero = uspero;
+		this.cartrepo = cartrepo;
+		this.cartitems = cartitems;
+		this.categoryrepo = categoryrepo;
+		this.productrepo = productrepo;
+		
+	}
 
 
 	@Override
 	@Transactional
-	public CartResponseDto addcart(CartRequestDto cartrequestdto) {
+	public String addcart(CartRequestDto cartrequestdto) {
 		if(cartrequestdto == null) {
 			throw new RequestNullException("Invalid Request");
 			
 		}
-		
-
 		Long id = cartrequestdto.getProductid();
+		System.out.println(id);
 		Authentication  authentication = SecurityContextHolder.getContext().getAuthentication();
 		String email = authentication.getName();
+		System.out.println(email);
 		Userentity user = uspero.findByEmail(email).orElseThrow(() -> new RuntimeException("Email not found"));
 
 		Cart cart = cartrepo.findByUser(user).orElseGet(() -> {
 			Cart newCart = new Cart();
             newCart.setUser(user);
+            
             return cartrepo.save(newCart);
 		});
+		System.out.println(cart);
 		
 		Product pro = productrepo.findById(id).orElseThrow(() -> new RuntimeException("product not found"));
 		
+		System.out.println(pro);
+		
 	     
         CartItem item = new CartItem();
-        Optional<CartItem> existingItem = cartitems.findByProductAndCart(pro, cart);
-	     if (existingItem.isPresent()) {
-	    	 item = existingItem.get();
+        List<CartItem> existingItem = cartitems.findAllByProductAndCart(pro, cart);
+        System.out.println( "cartitems..."+ item);
+	     if (!existingItem.isEmpty()) {
+	    	item = existingItem.get(0);
+	    	System.out.println("Updated Quantity: " + item.getQuantity());
+	    	System.out.println("Updated Subtotal: " + item.getSubtotal());
+	    	System.out.println("Cart Total: " + cart.getTotal());
 	    	item.setQuantity( item.getQuantity().add(cartrequestdto.getQuantity()));
+	    	  item.setSubtotal(
+	    		        item.getPrice().multiply(item.getQuantity())
+	    		    );
 	     }
+	     
 	     else {
 		item.setProduct(pro);
 		item.setPrice(pro.getPrice());
 		item.setCart(cart);
 		BigDecimal subtotal = pro.getPrice().multiply(cartrequestdto.getQuantity());
+		System.out.println( "cartitems..."+ subtotal);
 		item.setSubtotal(subtotal);
 		item.setQuantity(cartrequestdto.getQuantity());
 		
 		CartItem cartitem_saved = cartitems.save(item);
+		System.out.println( "cartitems..."+ cartitem_saved);
 		BigDecimal total = cart.getCartitem()
 		        .stream()
 		        .map(CartItem::getSubtotal)
@@ -95,24 +124,10 @@ public class CartService implements CartServiceImp{
 		  CartResponseDto response = new CartResponseDto();
 		  
 		  response.setTotal(cart_saved.getTotal());
-		  List<CartItemResponseDto> cartitem = new ArrayList<>();
+		  return "Created";
 		  
-		  for(CartItem cartitm : cart.getCartitem()) {
-			  
-			  CartItemResponseDto dto = new CartItemResponseDto();
-			  dto.setProduct(cartitm.getProduct().getName());
-			  dto.setPrice(cartitm.getPrice());
-			  dto.setQuantity(cartitm.getQuantity());
-			  dto.setSubtotal(cartitm.getSubtotal());
-			  
-			  cartitem.add(dto);
-		  }
-		  
-		  response.setCart(cartitem);
-		
-		return response;
-
 	}
+	
 
 
 	@Override
@@ -169,6 +184,7 @@ public class CartService implements CartServiceImp{
 			throw new RuntimeException("invalid");
 			
 		}
+		
 		cartitem.setQuantity(cartrequestdto.getQuantity().subtract(cartitem.getQuantity()));
 		cartitem.setPrice(product.getPrice().subtract(cartitem.getPrice()));
 		cartitem.setSubtotal(product.getPrice().subtract(cartitem.getSubtotal()));
@@ -182,21 +198,106 @@ public class CartService implements CartServiceImp{
 
 
 	@Override
-	public Page<CartResponseDto> getcart(int page, int size) {
-		
-		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		String Email = auth.getName();
-		Userentity user = uspero.findByEmail(Email).orElseThrow(() -> new RuntimeException("no use"));
-		Cart cart = cartrepo.findByUser(user).orElseThrow(() -> new RuntimeException("no use"));
-		List<CartItem> crtitm = cartitems.findByCart(cart);
+	public CartResponseDto getcart(int page, int size) {
+		if (page < 0 || size <= 0) {
+		    throw new IllegalArgumentException("Invalid pagination values");
+		}
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String Email = authentication.getName();
+		Userentity users = uspero.findByEmail(Email).orElseThrow(() -> new RuntimeException("No user Found"));
+		Cart cart = cartrepo.findByUser(users).orElseThrow(() -> new UserNotFoundException("No user Found"));
+	
 		Pageable pageable = PageRequest.of(page, size);
+		Page<CartItem> cartitem =  cartitems.findByCart(cart,pageable);
 		
+		Page<CartItemResponseDto> responsecartitem = cartitem.map(item -> {
+			
+			CartItemResponseDto dto = new CartItemResponseDto();
+			dto.setProduct(item.getProduct().getName());
+			dto.setQuantity(item.getQuantity());
+			dto.setPrice(item.getPrice());
+			dto.setSubtotal(item.getSubtotal());
 		
+			return dto;
+		});
 		
+		CartResponseDto response = new CartResponseDto();
 		
+		response.setCartitem(responsecartitem);
+		response.setTotal(cart.getTotal());
 		
-		return null;
+
+	    return response;
+
 	}
+
+
+	@Override
+	public CartResponseDto filteritems(String products, String category) {
+		
+		if(products == null && category == null) {
+			throw new IllegalArgumentException("not found");
+		}
+		
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String email = authentication.getName();
+		Userentity user = uspero.findByEmail(email).orElseThrow(() -> new RuntimeException("not found"));
+		Cart cart = cartrepo.findByUser(user).orElseThrow(() -> new RuntimeException("not found"));
+		
+		Product product = productrepo.findByName(products).orElseThrow(() -> new RuntimeException("not found"));
+		Category categorys = categoryrepo.findByName(category).orElseThrow(() -> new RuntimeException("not found"));
+		Product productss = productrepo.findByCategoryid(categorys).orElseThrow(() -> new RuntimeException("not found"));
+		
+		List<CartItem> cartitem = cartitems.findAllByProduct(product,cart);
+		
+		
+		List<CartItemResponseDto> responseitem = cartitem.stream()
+				.map(item -> {
+					CartItemResponseDto dto = new CartItemResponseDto();
+					dto.setProduct(item.getProduct().getName());
+					dto.setPrice(item.getPrice());
+					dto.setQuantity(item.getQuantity());
+					dto.setSubtotal(item.getSubtotal());					
+					return dto;
+				}).collect(Collectors.toList());
+		
+		CartResponseDto responses = new CartResponseDto();
+		responses.setCartitemv1(responseitem);
+		
+		return responses;
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+
+	}
+
+
+	
+
+	
 	
 	
 	
