@@ -13,6 +13,6 @@ public interface CartServiceImp {
 
 	void patchcart(Long id, CartRequestDto cartrequestdto);
 
-	Page<CartResponseDto> getcart(Long page, Long size);
+	Page<CartResponseDto> getcart(int page, int size);
 
 }

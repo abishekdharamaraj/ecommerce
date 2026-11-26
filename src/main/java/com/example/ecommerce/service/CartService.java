@@ -7,6 +7,8 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -180,8 +182,19 @@ public class CartService implements CartServiceImp{
 
 
 	@Override
-	public Page<CartResponseDto> getcart(Long page, Long size) {
-		// TODO Auto-generated method stub
+	public Page<CartResponseDto> getcart(int page, int size) {
+		
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		String Email = auth.getName();
+		Userentity user = uspero.findByEmail(Email).orElseThrow(() -> new RuntimeException("no use"));
+		Cart cart = cartrepo.findByUser(user).orElseThrow(() -> new RuntimeException("no use"));
+		List<CartItem> crtitm = cartitems.findByCart(cart);
+		Pageable pageable = PageRequest.of(page, size);
+		
+		
+		
+		
+		
 		return null;
 	}
 	
