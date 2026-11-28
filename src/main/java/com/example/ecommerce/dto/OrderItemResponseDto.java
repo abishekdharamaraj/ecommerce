@@ -1,15 +1,15 @@
 package com.example.ecommerce.dto;
 
-import com.example.ecommerce.entity.Product;
+import java.math.BigDecimal;
 
 public class OrderItemResponseDto {
-	private Long orderItemId;
 	 public OrderItemResponseDto() {
 		super();
 	}
-	 public OrderItemResponseDto(Long orderItemId, Product product, Integer quantity) {
+	 public OrderItemResponseDto(Long orderItemId, BigDecimal price, String product, Integer quantity) {
 		super();
 		this.orderItemId = orderItemId;
+		this.price = price;
 		this.product = product;
 		this.quantity = quantity;
 	}
@@ -19,10 +19,16 @@ public class OrderItemResponseDto {
 	public void setOrderItemId(Long orderItemId) {
 		this.orderItemId = orderItemId;
 	}
-	public Product getProduct() {
+	public BigDecimal getPrice() {
+		return price;
+	}
+	public void setPrice(BigDecimal price) {
+		this.price = price;
+	}
+	public String getProduct() {
 		return product;
 	}
-	public void setProduct(Product product) {
+	public void setProduct(String product) {
 		this.product = product;
 	}
 	public Integer getQuantity() {
@@ -31,7 +37,9 @@ public class OrderItemResponseDto {
 	public void setQuantity(Integer quantity) {
 		this.quantity = quantity;
 	}
-	 private Product product;
+	 private Long orderItemId;
+	 private BigDecimal price;
+	 private String product;
 	 private Integer quantity;
 
 }

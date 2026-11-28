@@ -7,11 +7,12 @@ import java.util.List;
 import com.example.ecommerce.entity.OrderItem;
 
 public class OrderRequestDto {
+
 	public OrderRequestDto() {
 		super();
 	}
 	public OrderRequestDto(BigDecimal totalAmount, String shippingAddress, String paymentMethod, String orderStatus,
-			LocalDateTime orderDate, List<OrderItem> orderItems) {
+			LocalDateTime orderDate, List<OrderItemReqestDto> orderItems) {
 		super();
 		this.totalAmount = totalAmount;
 		this.shippingAddress = shippingAddress;
@@ -50,10 +51,10 @@ public class OrderRequestDto {
 	public void setOrderDate(LocalDateTime orderDate) {
 		this.orderDate = orderDate;
 	}
-	public List<OrderItem> getOrderItems() {
+	public List<OrderItemReqestDto> getOrderItems() {
 		return orderItems;
 	}
-	public void setOrderItems(List<OrderItem> orderItems) {
+	public void setOrderItems(List<OrderItemReqestDto> orderItems) {
 		this.orderItems = orderItems;
 	}
 	private BigDecimal totalAmount;
@@ -64,6 +65,6 @@ public class OrderRequestDto {
     
     private String orderStatus;
     private LocalDateTime orderDate;
-    private List<OrderItem> orderItems;
+    private List<OrderItemReqestDto> orderItems;
 
 }

@@ -60,12 +60,12 @@ public class SecurityConfig {
 	            .requestMatchers("/api/auth/**").permitAll()
 	            .requestMatchers("/api/role/**").permitAll()
 	            .requestMatchers("/actuator/**").permitAll()
+	            .requestMatchers("/api/order").permitAll()
 	            .requestMatchers("/api/user/").permitAll()
+	            .requestMatchers("/api/product").permitAll()
 	            .requestMatchers("/api/category").hasAnyRole("User")
 	            .requestMatchers("/api/cart/**").hasRole("User")	
-	            .requestMatchers("/api/product").hasAnyRole("User")
-	            .anyRequest().authenticated()
-	            
+	            .anyRequest().authenticated()   
 	        )
 	      
 
