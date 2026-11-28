@@ -58,7 +58,6 @@ public class Cartcontroller {
 	
 	@GetMapping
 	public CartResponseDto getcart(@RequestParam(defaultValue = "1") int page,@RequestParam(defaultValue = "5") int size){
-		
 		return cartimp.getcart(page,size);
 	}
 	

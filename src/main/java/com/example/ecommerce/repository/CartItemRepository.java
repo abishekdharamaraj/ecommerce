@@ -1,6 +1,8 @@
 package com.example.ecommerce.repository;
 
 import java.util.List;
+
+
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -17,10 +19,9 @@ public interface CartItemRepository extends JpaRepository<CartItem,Long>{
 	Optional<CartItem> findByProductAndCart(Product product, Cart cart);
 
 	List<CartItem> findByCart(Cart cart);
+
 	List<CartItem> findAllByProductAndCart(Product product, Cart cart);
-
-
-
+	
 	Page<CartItem> findByCart(Cart cart, Pageable pageable);
 
 
