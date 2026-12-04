@@ -27,7 +27,7 @@ public class OrderItem {
 		super();
 	}
 
-	public OrderItem(Long orderItemId, Order order, Product product, Integer quantity, BigDecimal price,
+	public OrderItem(Long orderItemId, Order order, Product product, BigDecimal quantity, BigDecimal price,
 			LocalDateTime createdAt, LocalDateTime updatedAt) {
 		super();
 		this.orderItemId = orderItemId;
@@ -63,11 +63,11 @@ public class OrderItem {
 		this.product = product;
 	}
 
-	public Integer getQuantity() {
+	public BigDecimal getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(Integer quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 
@@ -109,7 +109,7 @@ public class OrderItem {
     private Product product;
 
     @Column(nullable = false)
-    private Integer quantity;
+    private BigDecimal quantity;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
