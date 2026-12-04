@@ -11,7 +11,7 @@ public class OrderResponseDto {
 		super();
 	}
 	public OrderResponseDto(Long orderId, BigDecimal totalAmount, String shippingAddress, String paymentMethod,
-			String orderStatus, LocalDateTime orderDate, List<OrderItem> orderItems) {
+			String orderStatus, LocalDateTime orderDate, List<OrderItemResponseDto> orderItems) {
 		super();
 		this.orderId = orderId;
 		this.totalAmount = totalAmount;
@@ -57,10 +57,10 @@ public class OrderResponseDto {
 	public void setOrderDate(LocalDateTime orderDate) {
 		this.orderDate = orderDate;
 	}
-	public List<OrderItem> getOrderItems() {
+	public List<OrderItemResponseDto> getOrderItems() {
 		return orderItems;
 	}
-	public void setOrderItems(List<OrderItem> orderItems) {
+	public void setOrderItems(List<OrderItemResponseDto> orderItems) {
 		this.orderItems = orderItems;
 	}
 	private Long orderId;
@@ -72,6 +72,6 @@ public class OrderResponseDto {
     
     private String orderStatus;
     private LocalDateTime orderDate;
-    private List<OrderItem> orderItems;
+    private List<OrderItemResponseDto> orderItems;
 
 }

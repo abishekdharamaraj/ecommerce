@@ -5,18 +5,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-
 public class OrderItemReqestDto {
 	
+
 	  public OrderItemReqestDto() {
 		super();
 	}
 
-	  public OrderItemReqestDto(List<String> product, Integer quantity, BigDecimal price) {
+	  public OrderItemReqestDto(List<String> product, BigDecimal price, Integer quantity) {
 		super();
 		this.product = product;
-		this.quantity = quantity;
 		this.price = price;
+		this.quantity = quantity;
 	}
 
 	  public List<String> getProduct() {
@@ -27,14 +27,6 @@ public class OrderItemReqestDto {
 		this.product = product;
 	}
 
-	public Integer getQuantity() {
-		return quantity;
-	}
-
-	public void setQuantity(Integer quantity) {
-		this.quantity = quantity;
-	}
-
 	public BigDecimal getPrice() {
 		return price;
 	}
@@ -43,15 +35,21 @@ public class OrderItemReqestDto {
 		this.price = price;
 	}
 
+	public Integer getQuantity() {
+		return quantity;
+	}
+
+	public void setQuantity(Integer quantity) {
+		this.quantity = quantity;
+	}
+
 	  private List<String> product = new ArrayList<>();
 	  
+	  private BigDecimal price;
+
 	  private Integer quantity;
 	  
-	  private BigDecimal price;
-	  
-	  
-	  
-	  
+
 
 
 }

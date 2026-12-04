@@ -23,7 +23,6 @@ import jakarta.persistence.Table;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "orders")
-
 public class Order {
 
  

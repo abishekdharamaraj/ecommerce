@@ -23,7 +23,7 @@ public class GlobalExceptionHandler {
     
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<String> nouserfound(UserNotFoundException ex){
-		return ResponseEntity.status(HttpStatus.NO_CONTENT).body(ex.getMessage());
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     	
     }
     
