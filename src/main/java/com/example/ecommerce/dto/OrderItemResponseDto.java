@@ -6,7 +6,7 @@ public class OrderItemResponseDto {
 	 public OrderItemResponseDto() {
 		super();
 	}
-	 public OrderItemResponseDto(Long orderItemId, BigDecimal price, String product, Integer quantity) {
+	 public OrderItemResponseDto(Long orderItemId, BigDecimal price, String product, BigDecimal quantity) {
 		super();
 		this.orderItemId = orderItemId;
 		this.price = price;
@@ -31,15 +31,15 @@ public class OrderItemResponseDto {
 	public void setProduct(String product) {
 		this.product = product;
 	}
-	public Integer getQuantity() {
+	public BigDecimal getQuantity() {
 		return quantity;
 	}
-	public void setQuantity(Integer quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 	 private Long orderItemId;
 	 private BigDecimal price;
 	 private String product;
-	 private Integer quantity;
+	 private BigDecimal quantity;
 
 }

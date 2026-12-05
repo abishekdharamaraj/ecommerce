@@ -78,7 +78,6 @@ public class UserService implements UserServiceImp {
 			userresponsedto.setName(user.getName());
 			userresponsedto.setEmail(user.getEmail());
 			userresponsedto.setAddress(user.getAddress());
-			userresponsedto.setPassword(user.getPassword());
 			userresponsedto.setPhone(user.getPhone());
 			
 			
@@ -97,7 +96,7 @@ public class UserService implements UserServiceImp {
 		userresponsedto.setName(user.getName());
 		userresponsedto.setEmail(user.getEmail());
 		userresponsedto.setAddress(user.getAddress());
-		userresponsedto.setPassword(user.getPassword());
+		// userresponsedto.setPassword(user.getPassword());
 		userresponsedto.setPhone(user.getPhone());
 		
 		return userresponsedto;
@@ -112,7 +111,9 @@ public class UserService implements UserServiceImp {
 		user.setEmail(userregisterrequestDTO.getEmail());
 		user.setAddress(userregisterrequestDTO.getAddress());
 		user.setPhone(userregisterrequestDTO.getPhone());
-		user.setPassword(userregisterrequestDTO.getPassword());
+		if (userregisterrequestDTO.getPassword() != null && !userregisterrequestDTO.getPassword().isBlank()) {
+			user.setPassword(passwordencoder.encode(userregisterrequestDTO.getPassword()));
+		}
 		
 			
 		user.setUpdateddat(LocalDateTime.now());

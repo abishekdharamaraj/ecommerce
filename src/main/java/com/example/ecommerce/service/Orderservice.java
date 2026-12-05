@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.ecommerce.dto.OrderItemResponseDto;
 import com.example.ecommerce.dto.OrderRequestDto;
 import com.example.ecommerce.dto.OrderResponseDto;
 import com.example.ecommerce.entity.Cart;
@@ -42,6 +43,8 @@ public class Orderservice implements Orderimp{
 	
 	@Autowired
 	private OrderItemRepository orderitem;
+	
+
 
 	@Override
 	@Transactional
@@ -102,16 +105,41 @@ public class Orderservice implements Orderimp{
 		orderrepository.save(order);
 		
 	}
+	
 
 	@Override
 	public OrderResponseDto getorders() {
 		String Email = userss.user();
 		Userentity user =  userrepo.findByEmail(Email).orElseThrow(()-> new UserNotFoundException("User Not Found"));
 		Order order = orderrepository.findByUser(user).orElseThrow(() -> new RuntimeException("Order Not Found"));
+		List<OrderItem>orderitema = orderitem.findByOrder(order);
 		
 		
 		
-		return null;
+		OrderResponseDto dto = new OrderResponseDto();
+		
+		dto.setShippingAddress(order.getShippingAddress());
+		dto.setPaymentMethod(order.getPaymentMethod());
+		dto.setTotalAmount(order.getTotalAmount());
+		dto.setOrderDate(order.getOrderDate());
+		
+		List <OrderItemResponseDto> tmdtos = orderitema.stream()
+				                                        .map(orders -> {
+				                                        	OrderItemResponseDto dtoss = new OrderItemResponseDto();
+				                                        	dtoss.setProduct(orders.getProduct().getName());
+				                                        	dtoss.setPrice(orders.getPrice());
+				                                        	dtoss.setQuantity(orders.getQuantity());
+				                                        	
+				                                        	
+				                                        	return dtoss;
+				                                        	
+				                                        		
+				                                        		
+				                                        }).toList();
+		
+		dto.setOrderItems(tmdtos);
+		
+		return dto;
 	}
 	
 	

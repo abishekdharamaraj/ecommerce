@@ -55,25 +55,8 @@ public class ProductService implements ProductServiceImp {
 	    // Set Category
 	    product.setCategoryid(category);
 
-	    // Get uploaded file name
-	    String filename = image.getOriginalFilename();
-
-	    // Create uploads folder if it does not exist
-	    Path uploadPath = Paths.get("uploads");
-
-	    if (!Files.exists(uploadPath)) {
-	    	
-	        Files.createDirectories(uploadPath);
-	    }
-
-	    // Save image into uploads folder
-	    Files.copy(
-	            image.getInputStream(),
-	            uploadPath.resolve(filename),	
-	            StandardCopyOption.REPLACE_EXISTING);
-
-	    // Save image path in database
-	    product.setImageurl("uploads/" + filename);
+	    // Save image into uploads folder and set path in database
+	    product.setImageurl(saveImage(image));
 
 	    // Save product first to generate Product ID
 	    Product saved = productrepository.save(product);
@@ -191,30 +174,7 @@ public class ProductService implements ProductServiceImp {
 	    product.setUpdatedat(LocalDateTime.now());
 	    
 	    if(image != null && !image.isEmpty()) {	
-	    	String filename = image.getOriginalFilename();
-
-		    // Create uploads folder if it does not exist
-		    Path uploadPath = Paths.get("uploads");
-
-		    if (!Files.exists(uploadPath)) {
-		    	
-		        Files.createDirectories(uploadPath);
-		    }
-
-		    // Save image into uploads folder
-		    Files.copy(
-		            image.getInputStream(),
-		            uploadPath.resolve(filename),	
-		            StandardCopyOption.REPLACE_EXISTING);
-
-		    // Save image path in database
-		    product.setImageurl("uploads/" + filename);
-
-		    // Save product first to generate Product ID
-		    
-	    	
-	    	
-	    	
+	    	product.setImageurl(saveImage(image));
 	    }
 	    productrepository.save(product);
 	    
@@ -248,6 +208,24 @@ public class ProductService implements ProductServiceImp {
 				
 				
 		
+	}
+
+	private String saveImage(MultipartFile image) throws IOException {
+		String rawName = image.getOriginalFilename();
+		if (rawName == null || rawName.isBlank()) {
+			throw new IllegalArgumentException("Invalid image filename");
+		}
+		String filename = Paths.get(rawName).getFileName().toString();
+		Path uploadPath = Paths.get("uploads").toAbsolutePath().normalize();
+		if (!Files.exists(uploadPath)) {
+			Files.createDirectories(uploadPath);
+		}
+		Path targetPath = uploadPath.resolve(filename).normalize();
+		if (!targetPath.startsWith(uploadPath)) {
+			throw new IllegalArgumentException("Invalid image path");
+		}
+		Files.copy(image.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+		return "uploads/" + filename;
 	}
 	
 	

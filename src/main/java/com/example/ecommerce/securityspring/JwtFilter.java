@@ -70,11 +70,12 @@ public class JwtFilter extends OncePerRequestFilter {
                             .getAuthentication() == null) {
 
                 // 7. Check token validity
-                if (!jwtservice.isTokenExpired(token)) {
+                if (!jwtservice.isTokenExpired(token) && role != null && !role.isBlank()) {
 
-                    // 8. Convert role into Spring Security authority
+                    // 8. Convert role into Spring Security authority (ensure ROLE_ prefix)
+                    String authorityName = role.startsWith("ROLE_") ? role : "ROLE_" + role;
                     SimpleGrantedAuthority authority =
-                            new SimpleGrantedAuthority(role);
+                            new SimpleGrantedAuthority(authorityName);
 
                     // 9. Create authenticated user
                     UsernamePasswordAuthenticationToken authentication =

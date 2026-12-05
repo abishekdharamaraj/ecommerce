@@ -18,7 +18,7 @@ public class GlobalExceptionHandler {
     
     @ExceptionHandler(RequestNullException.class)
     public ResponseEntity<String> Nullexception(RequestNullException ex){
-    	return ResponseEntity.status(HttpStatus.NO_CONTENT).body(ex.getMessage());
+    	return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
     
     @ExceptionHandler(UserNotFoundException.class)
