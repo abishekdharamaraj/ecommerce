@@ -4,8 +4,10 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+
 public class OrderItemReqestDto {
 	
+
 	  public OrderItemReqestDto() {
 		super();
 	}
@@ -47,6 +49,7 @@ public class OrderItemReqestDto {
 
 	  private Integer quantity;
 	  
+
 
 
 }
